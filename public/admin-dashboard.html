@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Remote Care</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d4e4f7 0%, #a8c9ff 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #4a90e2;
+        }
+
+        .admin-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 3px solid #4a90e2;
+        }
+
+        .admin-info p {
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: #b0bec5;
+        }
+
+        .admin-info .name {
+            font-weight: 600;
+            color: white;
+            font-size: 14px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+
+        .nav-menu a {
+            color: #b0bec5;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            gap: 10px;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: #4a90e2;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #ef5350;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: calc(100% - 40px);
+        }
+
+        .logout-btn:hover {
+            background: #e53935;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 83, 80, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 25px 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #1e3a8a;
+            font-size: 28px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            border: 1px solid #e0e7ff;
+            border-radius: 8px;
+            width: 250px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .refresh-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #357abd;
+            transform: scale(1.05);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        .incidents-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .incidents-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4ff;
+        }
+
+        .incidents-title {
+            color: #1e3a8a;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+        }
+
+        .stat {
+            background: #f0f4ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        /* Table Styles */
+        .incidents-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .incidents-table thead tr {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e7ff;
+        }
+
+        .incidents-table th {
+            padding: 15px;
+            text-align: left;
+            color: #1e3a8a;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .incidents-table tbody tr {
+            border-bottom: 1px solid #f0f4ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .incidents-table tbody tr:hover {
+            background: #f8f9fa;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .incidents-table td {
+            padding: 15px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .patient-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .patient-email {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .status-open {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-in_progress {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-resolved {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-closed {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        /* Priority Badge */
+        .priority-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .priority-critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority-high {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .priority-medium {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .priority-low {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        /* Status Update Dropdown */
+        .status-dropdown {
+            padding: 6px 10px;
+            border: 1px solid #4a90e2;
+            border-radius: 6px;
+            background: white;
+            color: #4a90e2;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .status-dropdown:hover {
+            background: #4a90e2;
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4ff;
+        }
+
+        .modal-header h2 {
+            color: #1e3a8a;
+            font-size: 22px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section h3 {
+            color: #1e3a8a;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .modal-info p {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .modal-info strong {
+            color: #1e3a8a;
+            font-weight: 700;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f4ff;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f4ff;
+            color: #4a90e2;
+            border: 1px solid #4a90e2;
+        }
+
+        .btn-secondary:hover {
+            background: #e8ecff;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: #1e3a8a;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f0f4ff;
+            border-top: 4px solid #4a90e2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                padding: 15px 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .logo {
+                margin-bottom: 0;
+            }
+
+            .admin-info {
+                display: none;
+            }
+
+            .nav-menu {
+                display: flex;
+                gap: 10px;
+            }
+
+            .logout-btn {
+                position: static;
+                width: auto;
+                margin-left: auto;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .incidents-table {
+                font-size: 12px;
+            }
+
+            .incidents-table th,
+            .incidents-table td {
+                padding: 10px 5px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .incidents-table .location-col,
+            .incidents-table .actions-col {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">Remote Care</div>
+
+            <div class="admin-info">
+                <p>Logged in as</p>
+                <div class="name" id="adminName">Admin</div>
+                <p style="margin-top: 5px; font-size: 12px;" id="adminRole">Hospital Admin</p>
+            </div>
+
+            <ul class="nav-menu">
+                <li><a href="#" class="active">Dashboard</a></li>
+                <li><a href="#" onclick="alert('Reports coming soon')">Reports</a></li>
+                <li><a href="#" onclick="alert('Settings coming soon')">Settings</a></li>
+            </ul>
+
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div>
+                    <h1>Incident Dashboard</h1>
+                </div>
+                <div class="header-actions">
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search by patient name, email...">
+                    <button class="refresh-btn" onclick="loadIncidents()">Refresh</button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="incidents-container">
+                    <div class="incidents-header">
+                        <h2 class="incidents-title">Reported Incidents</h2>
+                        <div class="stats">
+                            <span class="stat">Total: <span id="totalCount">0</span></span>
+                            <span class="stat">Open: <span id="openCount">0</span></span>
+                            <span class="stat">Critical: <span id="criticalCount">0</span></span>
+                        </div>
+                    </div>
+
+                    <div id="incidentsContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Loading incidents...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incident Details Modal -->
+    <div class="modal" id="incidentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalIncidentTitle">Incident Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div id="modalBody">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">Close</button>
+                <button class="btn-primary" onclick="updateIncidentStatus()">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let allIncidents = [];
+        let selectedIncident = null;
+
+        // Check authentication on page load
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token || user.userType !== 'hospital_admin') {
+                console.log('[v0] Not authorized. Redirecting to signin.');
+                alert('Access denied. Admin access required.');
+                window.location.href = 'signin.html';
+                return;
+            }
+
+            // Show admin name
+            document.getElementById('adminName').textContent = `${user.firstName} ${user.lastName}`;
+
+            loadIncidents();
+        });
+
+        // Load incidents from backend
+        async function loadIncidents() {
+            try {
+                const token = localStorage.getItem('token');
+                
+                console.log('[v0] Fetching incidents from backend...');
+                const response = await fetch(`${API_URL}/incidents/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    window.location.href = 'signin.html';
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('[v0] Incidents loaded:', data);
+                
+                allIncidents = data.incidents || [];
+                displayIncidents(allIncidents);
+                updateStats();
+            } catch (error) {
+                console.log('[v0] Error loading incidents:', error);
+                document.getElementById('incidentsContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <h3>Error Loading Incidents</h3>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 15px; font-size: 12px;">Make sure backend is running at http://localhost:5000</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display incidents in table
+        function displayIncidents(incidents) {
+            if (incidents.length === 0) {
+                document.getElementById('incidentsContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>No Incidents</h3>
+                        <p>There are no reported incidents at this time.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table class="incidents-table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Incident Type</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Reported</th>
+                            <th class="location-col">Location</th>
+                            <th class="actions-col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            incidents.forEach(incident => {
+                const date = new Date(incident.createdAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const patientName = incident.reportedByDetails?.firstName + ' ' + incident.reportedByDetails?.lastName || 'Unknown';
+                const patientEmail = incident.reportedByDetails?.email || 'No email';
+                const incidentType = incident.incidentType?.replace('_', ' ').toUpperCase() || 'Unknown';
+                const priority = incident.priority || 'medium';
+                const status = incident.status || 'open';
+                const location = incident.location?.address || 'No location';
+
+                html += `
+                    <tr onclick="openIncidentModal('${incident._id}')">
+                        <td>
+                            <div class="patient-info">
+                                <div class="patient-name">${patientName}</div>
+                                <div class="patient-email">${patientEmail}</div>
+                            </div>
+                        </td>
+                        <td>${incidentType}</td>
+                        <td><span class="priority-badge priority-${priority}">${priority}</span></td>
+                        <td><span class="status-badge status-${status}">${status}</span></td>
+                        <td>${date}</td>
+                        <td class="location-col">${location}</td>
+                        <td class="actions-col">
+                            <select class="status-dropdown" onclick="event.stopPropagation(); updateStatus('${incident._id}', this.value)">
+                                <option value="">Update</option>
+                                <option value="open">Open</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="closed">Closed</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('incidentsContent').innerHTML = html;
+        }
+
+        // Update incident status
+        async function updateStatus(incidentId, newStatus) {
+            if (!newStatus) return;
+
+            try {
+                const token = localStorage.getItem('token');
+                console.log('[v0] Updating incident status:', incidentId, newStatus);
+
+                const response = await fetch(`${API_URL}/incidents/${incidentId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    console.log('[v0] Incident updated successfully');
+                    alert('Incident status updated to: ' + newStatus);
+                    loadIncidents();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.log('[v0] Error updating status:', error);
+                alert('Failed to update status: ' + error.message);
+            }
+        }
+
+        // Open incident details modal
+        function openIncidentModal(incidentId) {
+            const incident = allIncidents.find(i => i._id === incidentId);
+            if (!incident) return;
+
+            selectedIncident = incident;
+            const patientName = incident.reportedByDetails?.firstName + ' ' + incident.reportedByDetails?.lastName || 'Unknown';
+            
+            let html = `
+                <div class="modal-section">
+                    <h3>Patient Information</h3>
+                    <div class="modal-info">
+                        <p><strong>Name:</strong> ${patientName}</p>
+                        <p><strong>Email:</strong> ${incident.reportedByDetails?.email || 'N/A'}</p>
+                        <p><strong>Phone:</strong> ${incident.reportedByDetails?.phone || 'N/A'}</p>
+                        <p><strong>User Type:</strong> ${incident.reportedByDetails?.userType || 'N/A'}</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Incident Details</h3>
+                    <div class="modal-info">
+                        <p><strong>Type:</strong> <span class="priority-badge priority-${incident.priority}">${incident.incidentType?.replace('_', ' ').toUpperCase()}</span></p>
+                        <p><strong>Priority:</strong> <span class="priority-badge priority-${incident.priority}">${incident.priority}</span></p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${incident.status}">${incident.status}</span></p>
+                        <p><strong>Description:</strong> ${incident.description || 'No description'}</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Location Information</h3>
+                    <div class="modal-info">
+                        <p><strong>Address:</strong> ${incident.location?.address || 'No address'}</p>
+                        <p><strong>Latitude:</strong> ${incident.location?.latitude || 'N/A'}</p>
+                        <p><strong>Longitude:</strong> ${incident.location?.longitude || 'N/A'}</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Nearest Hospital</h3>
+                    <div class="modal-info">
+                        <p><strong>Hospital:</strong> ${incident.nearestHospitalDetails?.name || 'Not assigned'}</p>
+                        <p><strong>Phone:</strong> ${incident.nearestHospitalDetails?.phone || 'N/A'}</p>
+                        <p><strong>Address:</strong> ${incident.nearestHospitalDetails?.address || 'N/A'}</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Change Status</h3>
+                    <select id="statusSelect" class="status-dropdown" style="width: 100%; padding: 10px;">
+                        <option value="open" ${incident.status === 'open' ? 'selected' : ''}>Open</option>
+                        <option value="in_progress" ${incident.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="resolved" ${incident.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                        <option value="closed" ${incident.status === 'closed' ? 'selected' : ''}>Closed</option>
+                    </select>
+                </div>
+            `;
+
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('incidentModal').classList.add('active');
+        }
+
+        // Update incident from modal
+        function updateIncidentStatus() {
+            if (!selectedIncident) return;
+            const newStatus = document.getElementById('statusSelect').value;
+            updateStatus(selectedIncident._id, newStatus);
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('incidentModal').classList.remove('active');
+            selectedIncident = null;
+        }
+
+        // Update stats
+        function updateStats() {
+            const total = allIncidents.length;
+            const open = allIncidents.filter(i => i.status === 'open').length;
+            const critical = allIncidents.filter(i => i.priority === 'critical').length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('openCount').textContent = open;
+            document.getElementById('criticalCount').textContent = critical;
+        }
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('keyup', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allIncidents.filter(incident => {
+                const name = (incident.reportedByDetails?.firstName + ' ' + incident.reportedByDetails?.lastName || '').toLowerCase();
+                const email = (incident.reportedByDetails?.email || '').toLowerCase();
+                return name.includes(query) || email.includes(query);
+            });
+            displayIncidents(filtered);
+        });
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'signin.html';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('incidentModal').addEventListener('click', (e) => {
+            if (e.target.id === 'incidentModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

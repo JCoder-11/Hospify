@@ -1,0 +1,13 @@
+[v0] Connecting to MongoDB...
+[v0] Remote Care API running on http://localhost:5000
+[v0] Connected to MongoDB successfully
+[v0] Default Benin City hospitals seeded
+[v0] User created successfully: new ObjectId("6a3e32a78f13ccb0760f0780")
+[v0] Nearest hospital found: Lily Hospitals Benin (4.83km away)
+[v0] Incident created: new ObjectId("6a3e32a88f13ccb0760f0783")
+[v0] Notifying 1 hospital admins
+[v0] Incident notification sent to: admin@gmai.com
+[v0] Nearest hospital found: Lily Hospitals Benin (4.83km away)
+[v0] Incident created: new ObjectId("6a3e330e8f13ccb0760f0790")
+[v0] Notifying 1 hospital admins
+[v0] Incident notification sent to: admin@gmai.com

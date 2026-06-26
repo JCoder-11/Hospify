@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Nearest Hospital - Hospital UI</title>
+
+    <!-- Leaflet CSS for map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #cffafe 100%);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2000;
+        }
+
+        .logo {
+            font-weight: 700;
+            color: #0066ff;
+            font-size: 18px;
+        }
+
+        .hamburger-menu {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+        }
+
+        .hamburger-menu span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger-menu.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger-menu.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-menu.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #0066ff;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-signin, .btn-signup {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-signin {
+            background: transparent;
+            color: #0066ff;
+            border: 2px solid #0066ff;
+        }
+
+        .btn-signup {
+            background: #0066ff;
+            color: white;
+        }
+
+        .btn-signin:hover {
+            background: #0066ff;
+            color: white;
+        }
+
+        .btn-signup:hover {
+            background: #0052cc;
+        }
+
+        .auth-buttons-mobile {
+            display: none;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            height: calc(100vh - 70px);
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .location-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .location-card h3 {
+            color: #1e3a8a;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .location-info {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .location-info p {
+            margin: 5px 0;
+        }
+
+        .location-btn {
+            background: linear-gradient(135deg, #0066ff 0%, #0052cc 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .location-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+        }
+
+        .location-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hospital-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #0066ff;
+        }
+
+        .hospital-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .hospital-name {
+            color: #1e3a8a;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .hospital-info {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .hospital-distance {
+            color: #0066ff;
+            font-weight: 600;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #0066ff;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #0052cc;
+        }
+
+        /* Leaflet popup styling */
+        .leaflet-container {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .custom-div-icon {
+            background: transparent;
+            border: none;
+        }
+
+        .popup-content {
+            padding: 5px;
+        }
+
+        .popup-content strong {
+            color: #1e3a8a;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .popup-content p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 3px 0;
+        }
+
+        .popup-content .distance-label {
+            color: #0066ff;
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger-menu {
+                display: flex;
+            }
+
+            nav {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 40px;
+                border-radius: 0 0 15px 15px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+                z-index: 2001;
+            }
+
+            .nav-links.active {
+                max-height: 400px;
+            }
+
+            .nav-links a {
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .auth-buttons {
+                display: none;
+            }
+
+            .auth-buttons-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid #f0f0f0;
+            }
+
+            .auth-buttons-mobile button {
+                width: 100%;
+                padding: 12px 20px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .map-container {
+                height: 400px;
+            }
+
+            .sidebar {
+                max-height: 300px;
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #d4e4f7 0%, #a8c9ff 100%);
+            color: #64748b;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 40px;
+            font-size: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            margin: 0;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">Remote Care</div>
+
+        <div class="hamburger-menu" id="hamburgerMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links" id="navLinks">
+            <a href="hospital.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact us</a>
+
+            <div class="auth-buttons-mobile">
+                <button class="btn-signin">Sign in</button>
+                <button class="btn-signup">Sign up</button>
+            </div>
+        </div>
+
+        <div class="auth-buttons">
+            <button class="btn-signin">Sign in</button>
+            <button class="btn-signup">Sign up</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <div class="sidebar">
+            <div class="location-card">
+                <h3>Your Location</h3>
+                <div class="location-info" id="locationInfo">
+                    <p>Click the button below to find hospitals near you.</p>
+                </div>
+                <button class="location-btn" id="locateBtn">📍 Get My Location</button>
+            </div>
+
+            <div id="hospitalsList"></div>
+
+            <a href="services.html" class="back-link">← Back to Services</a>
+        </div>
+    </div>
+
+    <!-- Leaflet JS for map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Your Geoapify API key
+        const GEOAPIFY_API_KEY = 'b1a8cb3ca4974b1c8b5ce7fe0e604e64';
+
+        let userLocation = null;
+        let map = null;
+        let userMarker = null;
+        let hospitalMarkers = [];
+        let routeLayer = null;
+
+        // Hamburger menu toggle
+        const hamburgerMenu = document.getElementById('hamburgerMenu');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburgerMenu.addEventListener('click', () => {
+            hamburgerMenu.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburgerMenu.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Hospital database
+        const allHospitals = [
+            {
+                name: 'Lagos University Teaching Hospital (LUTH)',
+                address: 'Idi-Araba, Mushin, Lagos',
+                phone: '+234 (1) 805-5040',
+                latitude: 6.5244,
+                longitude: 3.3792
+            },
+            {
+                name: 'National Hospital Abuja',
+                address: 'Central Area, Abuja',
+                phone: '+234 (9) 041-2301',
+                latitude: 9.0765,
+                longitude: 7.3986
+            },
+            {
+                name: 'University College Hospital Ibadan',
+                address: 'Ibadan, Oyo State',
+                phone: '+234 (2) 751-5700',
+                latitude: 7.3957,
+                longitude: 3.8711
+            },
+            {
+                name: 'Ahmadu Bello University Teaching Hospital',
+                address: 'Zaria, Kaduna State',
+                phone: '+234 (69) 331-441',
+                latitude: 11.1921,
+                longitude: 7.6437
+            },
+            {
+                name: 'Federal Medical Centre Kano',
+                address: 'Kano',
+                phone: '+234 (64) 640-188',
+                latitude: 12.0022,
+                longitude: 8.6753
+            },
+            {
+                name: "St. Mary's Medical Centre",
+                address: 'Victoria Island, Lagos',
+                phone: '+234 (1) 271-9600',
+                latitude: 6.4298,
+                longitude: 3.4278
+            },
+            {
+                name: 'Reddington Hospital',
+                address: 'Ikoyi, Lagos',
+                phone: '+234 (1) 279-1170',
+                latitude: 6.4469,
+                longitude: 3.4367
+            },
+            {
+                name: 'University of Benin Teaching Hospital',
+                address: 'Ugbowo-Lagos Road, Benin City, Edo State',
+                phone: '+234 803 730 0888',
+                latitude: 6.3939,
+                longitude: 5.6145
+            },
+            {
+                name: 'Central Hospital Benin City',
+                address: 'Sapele Road, Benin City, Edo State',
+                phone: '+234 803 333 7211',
+                latitude: 6.3306,
+                longitude: 5.6253
+            },
+            {
+                name: 'Igbinedion University Teaching Hospital',
+                address: 'Okada Road, Benin City, Edo State',
+                phone: '+234 803 400 7200',
+                latitude: 6.3392,
+                longitude: 5.5917
+            },
+            {
+                name: 'St Philomena Catholic Hospital',
+                address: 'Dawson Road, Benin City, Edo State',
+                phone: '+234 802 345 6600',
+                latitude: 6.3478,
+                longitude: 5.6266
+            },
+            {
+                name: 'Lily Hospitals Benin',
+                address: 'Sapele Road, Benin City, Edo State',
+                phone: '+234 704 625 7072',
+                latitude: 6.3177,
+                longitude: 5.6102
+            },
+            {
+                name: 'St Camillus Hospital',
+                address: 'Airport Road, Benin City, Edo State',
+                phone: '+234 803 571 7762',
+                latitude: 6.3155,
+                longitude: 5.6049
+            },
+            {
+                name: 'Faith Mediplex Hospital',
+                address: 'Airport Road, Benin City, Edo State',
+                phone: '+234 805 609 7040',
+                latitude: 6.3198,
+                longitude: 5.6032
+            },
+            {
+                name: 'St Bridget Hospital',
+                address: 'Off Airport Road, Benin City, Edo State',
+                phone: '+234 806 389 1506',
+                latitude: 6.3244,
+                longitude: 5.5987
+            },
+            {
+                name: 'Raytouch Specialist Hospital',
+                address: 'Airport Road Axis, Benin City, Edo State',
+                phone: '+234 803 535 0124',
+                latitude: 6.3079,
+                longitude: 5.5996
+            }
+        ];
+
+        // Calculate distance between two coordinates in KM
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) *
+                Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) *
+                Math.sin(dLon / 2);
+
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return R * c;
+        }
+
+        // User marker icon
+        const userIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `
+                <div style="
+                    width: 22px;
+                    height: 22px;
+                    background: #0066ff;
+                    border: 3px solid white;
+                    border-radius: 50%;
+                    box-shadow: 0 2px 8px rgba(0,102,255,0.6);
+                "></div>
+            `,
+            iconSize: [22, 22],
+            iconAnchor: [11, 11]
+        });
+
+        // Hospital marker icon
+        const hospitalIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `
+                <div style="
+                    width: 26px;
+                    height: 26px;
+                    background: #e53e3e;
+                    border: 3px solid white;
+                    border-radius: 50%;
+                    box-shadow: 0 2px 8px rgba(229,62,62,0.6);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-size: 16px;
+                    font-weight: bold;
+                    line-height: 1;
+                ">+</div>
+            `,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+        });
+
+        // Initialize Geoapify map
+        function initMap() {
+            try {
+                // Default location: Lagos, Nigeria
+                const defaultLat = 6.5244;
+                const defaultLng = 3.3792;
+
+                map = L.map('map').setView([defaultLat, defaultLng], 12);
+
+                // Geoapify tile layer
+                L.tileLayer(
+                    `https://maps.geoapify.com/v1/tile/carto/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_API_KEY}`,
+                    {
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors &copy; <a href="https://www.geoapify.com/" target="_blank">Geoapify</a>',
+                        maxZoom: 20
+                    }
+                ).addTo(map);
+
+                // Show all hospital markers first
+                showInitialHospitalMarkers();
+
+                document.getElementById('hospitalsList').innerHTML = `
+                    <div class="location-card">
+                        <h3>Nearby Hospitals</h3>
+                        <div class="location-info">
+                            <p>Click <strong>Get My Location</strong> to calculate the nearest hospitals to you.</p>
+                        </div>
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 200);
+
+                console.log('Geoapify map loaded successfully');
+            } catch (error) {
+                console.error('Map error:', error);
+                document.getElementById('map').innerHTML = `
+                    <div style="
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background: #f8fafc;
+                        color: #dc2626;
+                        text-align: center;
+                        padding: 20px;
+                    ">
+                        <div>
+                            <h2>Map failed to load</h2>
+                            <p>Please check your internet connection or Geoapify API key.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Show hospital markers before user location is fetched
+        function showInitialHospitalMarkers() {
+            hospitalMarkers.forEach(marker => map.removeLayer(marker));
+            hospitalMarkers = [];
+
+            allHospitals.forEach(hospital => {
+                const marker = L.marker([hospital.latitude, hospital.longitude], {
+                    icon: hospitalIcon
+                })
+                .addTo(map)
+                .bindPopup(`
+                    <div class="popup-content">
+                        <strong>🏥 ${hospital.name}</strong>
+                        <p>${hospital.address}</p>
+                        <p>${hospital.phone}</p>
+                    </div>
+                `);
+
+                marker.on('click', () => drawRouteToHospital(hospital));
+                hospitalMarkers.push(marker);
+            });
+        }
+
+        // Get nearest hospitals
+        function getNearestHospitals() {
+            if (!userLocation) return [];
+
+            return allHospitals
+                .map(hospital => ({
+                    ...hospital,
+                    distance: calculateDistance(
+                        userLocation.latitude,
+                        userLocation.longitude,
+                        hospital.latitude,
+                        hospital.longitude
+                    )
+                }))
+                .sort((a, b) => a.distance - b.distance)
+                .slice(0, 6);
+        }
+
+        function clearRoute() {
+            if (routeLayer) {
+                map.removeLayer(routeLayer);
+                routeLayer = null;
+            }
+        }
+
+        function setRouteMessage(hospital, message) {
+            let routeInfo = document.getElementById('routeInfo');
+
+            if (!routeInfo) {
+                routeInfo = document.createElement('div');
+                routeInfo.id = 'routeInfo';
+                routeInfo.className = 'location-card';
+                document.getElementById('hospitalsList').before(routeInfo);
+            }
+
+            routeInfo.innerHTML = `
+                <h3>Route to Hospital</h3>
+                <div class="location-info">
+                    <p><strong>${hospital.name}</strong></p>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        async function drawRouteToHospital(hospital) {
+            if (!userLocation || !map) {
+                alert('Please get your location first so the route can start from you.');
+                return;
+            }
+
+            clearRoute();
+            setRouteMessage(hospital, 'Calculating driving route...');
+
+            const start = `${userLocation.latitude},${userLocation.longitude}`;
+            const end = `${hospital.latitude},${hospital.longitude}`;
+            const routeUrl = `https://api.geoapify.com/v1/routing?waypoints=${start}|${end}&mode=drive&apiKey=${GEOAPIFY_API_KEY}`;
+
+            try {
+                const response = await fetch(routeUrl);
+
+                if (!response.ok) {
+                    throw new Error('Route service unavailable');
+                }
+
+                const routeData = await response.json();
+                const routeFeature = routeData.features?.[0];
+
+                if (!routeFeature) {
+                    throw new Error('No route returned');
+                }
+
+                routeLayer = L.geoJSON(routeFeature, {
+                    style: {
+                        color: '#0066ff',
+                        weight: 6,
+                        opacity: 0.85
+                    }
+                }).addTo(map);
+
+                const distanceKm = (routeFeature.properties.distance / 1000).toFixed(2);
+                const timeMin = Math.round(routeFeature.properties.time / 60);
+
+                setRouteMessage(hospital, `${distanceKm} km driving route, about ${timeMin} minutes.`);
+                map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+            } catch (error) {
+                console.log('[v0] Route error:', error);
+
+                routeLayer = L.polyline(
+                    [
+                        [userLocation.latitude, userLocation.longitude],
+                        [hospital.latitude, hospital.longitude]
+                    ],
+                    {
+                        color: '#0066ff',
+                        weight: 5,
+                        opacity: 0.8,
+                        dashArray: '8, 8'
+                    }
+                ).addTo(map);
+
+                setRouteMessage(hospital, `${hospital.distance?.toFixed(2) || calculateDistance(userLocation.latitude, userLocation.longitude, hospital.latitude, hospital.longitude).toFixed(2)} km direct route shown.`);
+                map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+            }
+        }
+
+        // Get user location
+        function getUserLocation() {
+            const locateBtn = document.getElementById('locateBtn');
+
+            locateBtn.disabled = true;
+            locateBtn.textContent = 'Getting location...';
+
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                locateBtn.disabled = false;
+                locateBtn.textContent = '📍 Get My Location';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    userLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+
+                    document.getElementById('locationInfo').innerHTML = `
+                        <p><strong>Latitude:</strong> ${userLocation.latitude.toFixed(4)}°</p>
+                        <p><strong>Longitude:</strong> ${userLocation.longitude.toFixed(4)}°</p>
+                        <p><strong>Accuracy:</strong> ${userLocation.accuracy.toFixed(0)} m</p>
+                    `;
+
+                    updateMap();
+                    displayNearestHospitals();
+
+                    locateBtn.disabled = false;
+                    locateBtn.textContent = '📍 Get My Location';
+                },
+                error => {
+                    console.error('Geolocation error:', error);
+
+                    userLocation = {
+                        latitude: 6.335,
+                        longitude: 5.6037,
+                        accuracy: 0
+                    };
+
+                    document.getElementById('locationInfo').innerHTML = `
+                        <p><strong>Location access was blocked.</strong></p>
+                        <p>Showing hospitals around Benin City, Edo State instead.</p>
+                    `;
+
+                    updateMap();
+                    displayNearestHospitals();
+
+                    locateBtn.disabled = false;
+                    locateBtn.textContent = '📍 Get My Location';
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Update map with user location and nearest hospitals
+        function updateMap() {
+            if (!userLocation || !map) return;
+
+            const userLat = userLocation.latitude;
+            const userLng = userLocation.longitude;
+
+            // Remove previous user marker
+            if (userMarker) {
+                map.removeLayer(userMarker);
+            }
+
+            clearRoute();
+
+            // Remove previous hospital markers
+            hospitalMarkers.forEach(marker => map.removeLayer(marker));
+            hospitalMarkers = [];
+
+            // Add user marker
+            userMarker = L.marker([userLat, userLng], {
+                icon: userIcon
+            })
+            .addTo(map)
+            .bindPopup(`
+                <div class="popup-content">
+                    <strong>📍 Your Location</strong>
+                </div>
+            `);
+
+            const nearestHospitals = getNearestHospitals();
+
+            // Add nearest hospital markers
+            nearestHospitals.forEach(hospital => {
+                const marker = L.marker([hospital.latitude, hospital.longitude], {
+                    icon: hospitalIcon
+                })
+                .addTo(map)
+                .bindPopup(`
+                    <div class="popup-content">
+                        <strong>🏥 ${hospital.name}</strong>
+                        <p>${hospital.address}</p>
+                        <p>${hospital.phone}</p>
+                        <p class="distance-label">📍 ${hospital.distance.toFixed(2)} km away</p>
+                    </div>
+                `);
+
+                marker.hospitalName = hospital.name;
+                marker.on('click', () => drawRouteToHospital(hospital));
+                hospitalMarkers.push(marker);
+            });
+
+            // Fit map to show user and nearest hospitals
+            const boundsPoints = [
+                [userLat, userLng],
+                ...nearestHospitals.map(hospital => [hospital.latitude, hospital.longitude])
+            ];
+
+            const bounds = L.latLngBounds(boundsPoints);
+
+            map.fitBounds(bounds, {
+                padding: [50, 50],
+                maxZoom: 14
+            });
+        }
+
+        // Display nearest hospitals in sidebar
+        function displayNearestHospitals() {
+            if (!userLocation) return;
+
+            const nearestHospitals = getNearestHospitals();
+
+            const hospitalsList = document.getElementById('hospitalsList');
+            hospitalsList.innerHTML = '';
+
+            nearestHospitals.forEach(hospital => {
+                const card = document.createElement('div');
+                card.className = 'hospital-card';
+
+                card.innerHTML = `
+                    <div class="hospital-name">🏥 ${hospital.name}</div>
+                    <div class="hospital-info">
+                        <p>${hospital.address}</p>
+                        <p>${hospital.phone}</p>
+                    </div>
+                    <div class="hospital-distance">📍 ${hospital.distance.toFixed(2)} km away</div>
+                `;
+
+                card.addEventListener('click', () => {
+                    map.setView([hospital.latitude, hospital.longitude], 15);
+                    drawRouteToHospital(hospital);
+
+                    const selectedMarker = hospitalMarkers.find(marker => marker.hospitalName === hospital.name);
+
+                    if (selectedMarker) {
+                        selectedMarker.openPopup();
+                    }
+                });
+
+                hospitalsList.appendChild(card);
+            });
+        }
+
+        // Event listener for location button
+        document.getElementById('locateBtn').addEventListener('click', getUserLocation);
+
+        // Auth buttons
+        document.querySelectorAll('.btn-signin').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.location.href = 'signin.html';
+            });
+        });
+
+        document.querySelectorAll('.btn-signup').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.location.href = 'signup.html';
+            });
+        });
+
+        // Initialize map on page load
+        window.addEventListener('load', initMap);
+    </script>
+    <script src="auth-ui.js"></script>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 Remote Care. All rights reserved. Developed by Aiheva Owen Jessie</p>
+    </footer>
+
+</body>
+</html>
+```

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Remote Care</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d4e4f7 0%, #a8c9ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative elements */
+        .decorative-circle-1 {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            top: -50px;
+            left: -50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .decorative-circle-2 {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            border-radius: 50%;
+            bottom: -80px;
+            right: -80px;
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a90e2;
+        }
+
+        .hamburger-menu {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+            z-index: 1000;
+        }
+
+        .hamburger-menu span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger-menu.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger-menu.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-menu.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+            margin: 0 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #4a90e2;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .auth-buttons-mobile {
+            display: none;
+        }
+
+        .btn-signin {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-signin:hover {
+            background: #357abd;
+            transform: scale(1.05);
+        }
+
+        .btn-signup {
+            background: transparent;
+            color: #4a90e2;
+            border: 2px solid #4a90e2;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-signup:hover {
+            background: #4a90e2;
+            color: white;
+        }
+
+        /* Page Content */
+        .page-title {
+            text-align: center;
+            color: #1e3a8a;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 50px;
+        }
+
+        /* Section: Mission & Vision */
+        .mission-vision {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+            align-items: center;
+        }
+
+        .mission-vision-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .mission-vision-card h3 {
+            color: #1e3a8a;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .mission-vision-card p {
+            color: #64748b;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* Section: What We Do */
+        .what-we-do {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #1e3a8a;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid #e0e7ff;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: #4a90e2;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: #f0f4ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-icon img {
+            width: 50px;
+            height: 50px;
+        }
+
+        .feature-card h4 {
+            color: #1e3a8a;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Section: Our Expertise */
+        .expertise-section {
+            margin-bottom: 60px;
+        }
+
+        .expertise-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .expertise-image {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .expertise-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .expertise-content h3 {
+            color: #1e3a8a;
+            font-size: 28px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .expertise-content p {
+            color: #64748b;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .expertise-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .expertise-list li {
+            color: #333;
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .expertise-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4a90e2;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Section: Healthcare Provider Section */
+        .healthcare-section {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f0ff 100%);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 60px;
+        }
+
+        .healthcare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .healthcare-image {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .healthcare-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .healthcare-content h3 {
+            color: #1e3a8a;
+            font-size: 28px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .healthcare-content p {
+            color: #64748b;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        /* Section: Why Choose Us */
+        .why-us {
+            margin-bottom: 60px;
+        }
+
+        .why-us-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .why-us-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .why-us-icon {
+            width: 60px;
+            height: 60px;
+            background: #4a90e2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .why-us-icon img {
+            width: 30px;
+            height: 30px;
+            filter: brightness(0) invert(1);
+        }
+
+        .why-us-content h4 {
+            color: #1e3a8a;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .why-us-content p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #d4e4f7 0%, #a8c9ff 100%);
+            color: #64748b;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 40px;
+            font-size: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                position: relative;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 40px;
+                border-radius: 0 0 15px 15px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+                margin: 0;
+                flex: none;
+                justify-content: flex-start;
+            }
+
+            .nav-links.active {
+                max-height: 300px;
+            }
+
+            .nav-links a {
+                width: 100%;
+                padding: 10px 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .nav-links a:last-child {
+                border-bottom: none;
+            }
+
+            .hamburger-menu {
+                display: flex;
+            }
+
+            .auth-buttons {
+                display: none;
+            }
+
+            .auth-buttons-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid #f0f0f0;
+            }
+
+            .auth-buttons-mobile .btn-signin,
+            .auth-buttons-mobile .btn-signup {
+                width: 100%;
+                padding: 12px 20px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .page-subtitle {
+                font-size: 14px;
+            }
+
+            .mission-vision {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .expertise-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .expertise-image img {
+                height: 250px;
+            }
+
+            .healthcare-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .healthcare-image img {
+                height: 250px;
+            }
+
+            .why-us-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .expertise-content h3,
+            .healthcare-content h3 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Decorative Circles -->
+        <div class="decorative-circle-1"></div>
+        <div class="decorative-circle-2"></div>
+
+        <!-- Navigation -->
+        <nav>
+            <div class="logo">Remote Care</div>
+            <div class="hamburger-menu" id="hamburgerMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="hospital.html">Home</a>
+                <a href="services.html">Services</a>
+                <a href="about.html">About us</a>
+                <a href="contact.html">Contact us</a>
+                <div class="auth-buttons-mobile">
+                    <button class="btn-signin">Sign in</button>
+                    <button class="btn-signup">Sign up</button>
+                </div>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn-signin">Sign in</button>
+                <button class="btn-signup">Sign up</button>
+            </div>
+        </nav>
+
+        <!-- Page Title -->
+        <h1 class="page-title">About Remote Care</h1>
+        <p class="page-subtitle">Connecting Patients, Doctors, and Healthcare Providers for Better Care</p>
+
+        <!-- Mission & Vision Section -->
+        <section class="mission-vision">
+            <div class="mission-vision-card">
+                <h3>Our Mission</h3>
+                <p>To revolutionize healthcare accessibility in Nigeria by connecting patients with qualified doctors and hospitals through a seamless digital platform that provides real-time medical support and emergency response services.</p>
+            </div>
+            <div class="mission-vision-card">
+                <h3>Our Vision</h3>
+                <p>A healthcare system where every Nigerian has instant access to medical expertise, hospital facilities, and emergency care regardless of their location. Making quality healthcare affordable and accessible to all.</p>
+            </div>
+        </section>
+
+        <!-- What We Do Section -->
+        <section class="what-we-do">
+            <h2 class="section-title">What We Do</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-patients-100-vqNCT0NncB7X4EhPBuyBVq0dYsleq6.png" alt="Patients">
+                    </div>
+                    <h4>Connect Patients</h4>
+                    <p>We connect patients with verified healthcare providers, allowing them to report incidents, find hospitals, and access medical advice anytime, anywhere.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-medical-doctor-100-zgsr5mjCLGrXRljvM58m5BioapWlcA.png" alt="Doctors">
+                    </div>
+                    <h4>Support Doctors</h4>
+                    <p>We provide doctors and healthcare professionals with a platform to manage patient data, offer remote consultations, and coordinate with hospitals for optimal care.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-hospital-64-PMqmK70NFANzuh1KKsvVUDi6wUFzMY.png" alt="Hospitals">
+                    </div>
+                    <h4>Partner Hospitals</h4>
+                    <p>We work with hospitals to streamline patient intake, emergency response, and improve hospital operational efficiency through our integrated platform.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Expertise Section -->
+        <section class="expertise-section">
+            <h2 class="section-title">Our Expertise</h2>
+            <div class="expertise-grid">
+                <div class="expertise-image">
+                    <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/THE%20MEDICAL%20TRAP%20_%20THE%20TRUTH%20BEHIND%20THE%20WHITE%20COAT.jfif-VhPX5BSLZ6JpTzhb1vk02FvjQy1NPn.jpeg" alt="Medical Professional">
+                </div>
+                <div class="expertise-content">
+                    <h3>Healthcare Excellence</h3>
+                    <p>Our platform is built by healthcare professionals and technology experts who understand the complexities of the medical industry. We combine clinical knowledge with innovative technology to solve real healthcare problems.</p>
+                    <p>With years of experience in healthcare delivery and digital innovation, Remote Care is committed to improving patient outcomes and making healthcare more accessible.</p>
+                    <ul class="expertise-list">
+                        <li>24/7 Medical Support</li>
+                        <li>Certified Healthcare Professionals</li>
+                        <li>Emergency Response System</li>
+                        <li>Secure Patient Data Management</li>
+                        <li>Hospital Integration</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Healthcare Provider Section -->
+        <section class="healthcare-section">
+            <h2 class="section-title" style="color: #1e3a8a; margin-bottom: 40px;">Care You Can Trust</h2>
+            <div class="healthcare-grid">
+                <div class="healthcare-content">
+                    <h3>Compassionate Patient Care</h3>
+                    <p>At Remote Care, we believe healthcare is more than just treating diseases—it's about caring for people. Our network of healthcare providers is dedicated to delivering compassionate, personalized care to every patient.</p>
+                    <p>Whether it's a consultation, emergency response, or ongoing treatment monitoring, we ensure patients receive the attention and expertise they deserve.</p>
+                    <ul class="expertise-list">
+                        <li>Personalized Treatment Plans</li>
+                        <li>Compassionate Healthcare Providers</li>
+                        <li>Patient-Centered Approach</li>
+                        <li>Continuous Care Monitoring</li>
+                    </ul>
+                </div>
+                <div class="healthcare-image">
+                    <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Achieve%20a%20Healthier%20Life%20with%20Sunrise%20Primary%20Care%20%26%20Wellness%20Center.jfif-IlcqjiWSQaPKYXHP1MtpH5IpM0jm6a.jpeg" alt="Healthcare Provider with Patient">
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Us Section -->
+        <section class="why-us">
+            <h2 class="section-title">Why Choose Remote Care</h2>
+            <div class="why-us-grid">
+                <div class="why-us-card">
+                    <div class="why-us-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-shield-80-m9rHW13Bt0SJAErQPdm6t4eD2GCqVp.png" alt="Security">
+                    </div>
+                    <div class="why-us-content">
+                        <h4>Secure & Private</h4>
+                        <p>Your medical data is encrypted and protected with industry-leading security standards. Your privacy is our priority.</p>
+                    </div>
+                </div>
+
+                <div class="why-us-card">
+                    <div class="why-us-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-patients-100-vqNCT0NncB7X4EhPBuyBVq0dYsleq6.png" alt="Accessible">
+                    </div>
+                    <div class="why-us-content">
+                        <h4>Always Accessible</h4>
+                        <p>24/7 access to healthcare services. Whether it's day or night, weekday or weekend, we're here for you.</p>
+                    </div>
+                </div>
+
+                <div class="why-us-card">
+                    <div class="why-us-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-hospital-64-PMqmK70NFANzuh1KKsvVUDi6wUFzMY.png" alt="Network">
+                    </div>
+                    <div class="why-us-content">
+                        <h4>Vast Network</h4>
+                        <p>Connected with hospitals and healthcare providers across Nigeria. Fast access to the care you need.</p>
+                    </div>
+                </div>
+
+                <div class="why-us-card">
+                    <div class="why-us-icon">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-medical-doctor-100-zgsr5mjCLGrXRljvM58m5BioapWlcA.png" alt="Professional">
+                    </div>
+                    <div class="why-us-content">
+                        <h4>Expert Professionals</h4>
+                        <p>All our doctors and healthcare providers are fully qualified and certified. Your health is in expert hands.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Research & Innovation -->
+        <section class="expertise-section">
+            <div class="expertise-grid">
+                <div class="expertise-image">
+                    <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/download%20%2810%29.jfif-hcNHwWoF7UsRMEy7iRONveE6lfxJoe.jpeg" alt="Research & Innovation">
+                </div>
+                <div class="expertise-content">
+                    <h3>Innovation & Research</h3>
+                    <p>Remote Care is committed to continuous innovation in healthcare technology. We invest in research and development to stay at the forefront of digital health solutions.</p>
+                    <p>Our team works to implement the latest healthcare technologies and methodologies to ensure our platform remains cutting-edge and effective.</p>
+                    <ul class="expertise-list">
+                        <li>Continuous Research & Development</li>
+                        <li>Latest Healthcare Technologies</li>
+                        <li>Data-Driven Solutions</li>
+                        <li>AI-Powered Diagnostics Support</li>
+                        <li>Quality Improvement Programs</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Remote Care. All rights reserved. Developed by Aiheva Owen Jessie</p>
+    </footer>
+
+    <script>
+        // Hamburger menu toggle
+        const hamburger = document.getElementById('hamburgerMenu');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when clicking on a link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Auth buttons
+        document.querySelectorAll('.btn-signin').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.location.href = 'signin.html';
+            });
+        });
+
+        document.querySelectorAll('.btn-signup').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.location.href = 'signup.html';
+            });
+        });
+    </script>
+    <script src="auth-ui.js"></script>
+</body>
+</html>

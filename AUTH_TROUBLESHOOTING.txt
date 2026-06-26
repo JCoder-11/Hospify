@@ -1,0 +1,93 @@
+REMOTE CARE - AUTHENTICATION TROUBLESHOOTING GUIDE
+====================================================
+
+PROBLEM 1: Users not saving to Supabase database
+-------------------------------------------------
+SYMPTOMS: Sign up succeeds but user not found in Supabase dashboard
+
+SOLUTIONS:
+1. Check your .env file in server/ folder has correct credentials:
+   - SUPABASE_URL=your-project-url
+   - SUPABASE_KEY=your-anon-key (from Settings > API)
+
+2. Run the database schema:
+   - Go to Supabase SQL Editor
+   - Copy & paste all SQL from server/database/schema.sql
+   - Click "Run"
+
+3. Check database table permissions:
+   - In Supabase, go to Authentication > Policies
+   - Make sure "users" table allows INSERT for authenticated users
+
+4. Test the backend manually:
+   - npm install -g curl (if needed)
+   - curl -X POST http://localhost:5000/api/auth/signup \
+     -H "Content-Type: application/json" \
+     -d '{
+       "firstName":"Test",
+       "lastName":"User",
+       "email":"test@example.com",
+       "phone":"1234567890",
+       "userType":"patient",
+       "password":"password123"
+     }'
+   
+   - Check browser console for error messages
+
+PROBLEM 2: Google Sign Up/Sign In shows error
+----------------------------------------------
+SYMPTOMS: Clicking Google button causes "Google authentication failed"
+
+SOLUTIONS:
+1. Get a Google OAuth Client ID:
+   - Go to https://console.cloud.google.com
+   - Create new project: "Remote Care"
+   - Enable Google+ API
+   - Create OAuth 2.0 credential (Web application)
+   - Add http://localhost:3000 to Authorized origins
+   - Copy Client ID
+
+2. Replace Client IDs in both files:
+   - In signin.html: Replace 'YOUR_GOOGLE_CLIENT_ID_HERE' with your Client ID
+   - In signup.html: Replace 'YOUR_GOOGLE_CLIENT_ID_HERE' with your Client ID
+
+3. Make sure Google SDK loads:
+   - Check browser DevTools Console (F12)
+   - Look for errors about google.accounts
+   - Should see "Google loaded successfully"
+
+4. Verify backend supports Google auth:
+   - Check terminal running backend for "[v0]" logs
+   - Should see messages like "[v0] Google auth error:" if there's an issue
+
+PROBLEM 3: Sign in works but redirects back to signin page
+-----------------------------------------------------------
+SOLUTIONS:
+1. Check localStorage in browser:
+   - Open DevTools (F12) > Application > Local Storage
+   - Look for "token" and "user" keys
+   - If missing, authentication failed silently
+
+2. Check browser console errors:
+   - F12 > Console tab
+   - Look for any red error messages
+   - Post the error in the browser console
+
+TESTING CHECKLIST
+=================
+✓ Backend running: npm run dev in server/ folder
+✓ Supabase credentials in .env file
+✓ Database schema imported to Supabase
+✓ Frontend calling http://localhost:5000/api/auth/...
+✓ Google Client ID added to signin.html and signup.html
+✓ Browser console shows no errors
+
+DEBUGGING STEPS
+===============
+1. Open browser DevTools (F12)
+2. Go to Console tab
+3. Try signing up
+4. Note any error messages
+5. Check backend terminal for "[v0]" log messages
+6. Share both console errors and backend logs
+

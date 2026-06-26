@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services - Hospital UI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d4e4f7 0%, #a8c9ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative elements */
+        .decorative-circle-1 {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            top: -50px;
+            left: -50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .decorative-circle-2 {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            border-radius: 50%;
+            bottom: -80px;
+            right: -80px;
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hamburger-menu {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+            z-index: 1000;
+        }
+
+        .hamburger-menu span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger-menu.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger-menu.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-menu.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a90e2;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+            margin: 0 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-links a:hover {
+            color: #4a90e2;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .auth-buttons-mobile {
+            display: none;
+        }
+
+        .btn-signin {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-signin:hover {
+            background: #357abd;
+            transform: scale(1.05);
+        }
+
+        .btn-signup {
+            background: transparent;
+            color: #4a90e2;
+            border: 2px solid #4a90e2;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-signup:hover {
+            background: #4a90e2;
+            color: white;
+        }
+
+        /* Page Content */
+        .page-title {
+            text-align: center;
+            color: #1e3a8a;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .service-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .service-content {
+            padding: 25px;
+        }
+
+        .service-content h3 {
+            color: #1e3a8a;
+            font-size: 22px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .service-content p {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .service-btn {
+            display: inline-block;
+            background: #4a90e2;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .service-btn:hover {
+            background: #357abd;
+            transform: scale(1.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                position: relative;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 40px;
+                border-radius: 0 0 15px 15px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+                margin: 0;
+                flex: none;
+                justify-content: flex-start;
+            }
+
+            .nav-links.active {
+                max-height: 300px;
+            }
+
+            .nav-links a {
+                width: 100%;
+                padding: 10px 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .nav-links a:last-child {
+                border-bottom: none;
+            }
+
+            .hamburger-menu {
+                display: flex;
+            }
+
+            .auth-buttons {
+                display: none;
+            }
+
+            .auth-buttons-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid #f0f0f0;
+            }
+
+            .auth-buttons-mobile .btn-signin,
+            .auth-buttons-mobile .btn-signup {
+                width: 100%;
+                padding: 12px 20px;
+            }
+
+            .page-title {
+                font-size: 32px;
+            }
+
+            .page-subtitle {
+                font-size: 14px;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .service-image {
+                height: 200px;
+            }
+
+            .service-content {
+                padding: 20px;
+            }
+
+            .service-content h3 {
+                font-size: 18px;
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #d4e4f7 0%, #a8c9ff 100%);
+            color: #64748b;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 40px;
+            font-size: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            margin: 0;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Decorative Circles -->
+        <div class="decorative-circle-1"></div>
+        <div class="decorative-circle-2"></div>
+
+        <!-- Navigation -->
+        <nav>
+            <div class="logo">Remote Care</div>
+            <div class="hamburger-menu" id="hamburgerMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="hospital.html">Home</a>
+                <a href="services.html">Services</a>
+                <a href="about.html">About us</a>
+                <a href="contact.html">Contact us</a>
+                <div class="auth-buttons-mobile">
+                    <button class="btn-signin">Sign in</button>
+                    <button class="btn-signup">Sign up</button>
+                </div>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn-signin">Sign in</button>
+                <button class="btn-signup">Sign up</button>
+            </div>
+        </nav>
+
+        <!-- Page Title -->
+        <h1 class="page-title">Our Services</h1>
+        <p class="page-subtitle">Select a service to get started and receive the care you need</p>
+
+        <!-- Services Grid -->
+        <div class="services-grid">
+            <!-- Report Incident Card -->
+            <div class="service-card">
+                <img src="incident-report.jpeg" alt="Report an Incident" class="service-image">
+                <div class="service-content">
+                    <h3>Report an Incident</h3>
+                    <p>Document and report any medical incidents. Upload images and provide detailed information about the issue to the nearest hospital to your location.</p>
+                    <button class="service-btn" onclick="checkAuthAndReport()">Report Incident</button>
+                </div>
+            </div>
+
+            <!-- Find Hospital Card -->
+            <div class="service-card">
+                <img src="hospital-building.jpeg" alt="Find Nearest Hospital" class="service-image">
+                <div class="service-content">
+                    <h3>Find Nearest Hospital</h3>
+                    <p>Locate the nearest hospital to your current location using GPS. View hospital details, contact information, and distance on an interactive map.</p>
+                    <button class="service-btn" onclick="window.location.href='hospital-map.html'">Find Hospital</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hamburger menu toggle
+        const hamburgerMenu = document.getElementById('hamburgerMenu');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburgerMenu.addEventListener('click', () => {
+            hamburgerMenu.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when a link is clicked
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburgerMenu.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Auth button handlers
+        document.querySelectorAll('.btn-signin').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.location.href = 'signin.html';
+            });
+        });
+
+        document.querySelectorAll('.btn-signup').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.location.href = 'signup.html';
+            });
+        });
+
+        // Check authentication before reporting incident
+        function checkAuthAndReport() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token || !user.email) {
+                console.log('[v0] User not logged in. Redirecting to signin.');
+                alert('Please sign in to report an incident so we can have your details for the hospital.');
+                window.location.href = 'signin.html';
+                return;
+            }
+
+            // User is logged in, redirect to incident report page
+            console.log('[v0] User logged in as:', user.email);
+            window.location.href = 'incident.html';
+        }
+    </script>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 Remote Care. All rights reserved. Developed by Aiheva Owen Jessie</p>
+    </footer>
+    <script src="auth-ui.js"></script>
+</body>
+</html>
